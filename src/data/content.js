@@ -1,0 +1,80 @@
+export const testimonials = [
+  {
+    id: 1,
+    name: "Mark & Julie Henderson",
+    role: "Sellers",
+    location: "Mosman, NSW",
+    quote: "We saved over $45,000 in agent commission by selling our home directly through BYD Home. The platform made it incredibly simple to list, and we had genuine buyer enquiries within the first week.",
+    rating: 5,
+    savedAmount: 45000,
+  },
+  {
+    id: 2,
+    name: "Priya Sharma",
+    role: "Buyer",
+    location: "Melbourne, VIC",
+    quote: "Being able to contact sellers directly made the whole buying process so much more transparent. I felt confident knowing I was dealing with verified property owners. Found my dream apartment in just three weeks!",
+    rating: 5,
+    savedAmount: null,
+  },
+  {
+    id: 3,
+    name: "Steve O'Brien",
+    role: "Seller",
+    location: "Brisbane, QLD",
+    quote: "As a first-time seller, I was nervous about doing it without an agent. BYD Home's guides and support team walked me through everything. Sold for $20,000 above my asking price and kept my commission savings of $28,000.",
+    rating: 5,
+    savedAmount: 28000,
+  },
+  {
+    id: 4,
+    name: "Angela Wu",
+    role: "Buyer",
+    location: "Paddington, NSW",
+    quote: "The search tools are fantastic — I set up alerts and found a property that wasn't even on other platforms yet. Direct communication with the seller made negotiation straightforward and honest.",
+    rating: 4,
+    savedAmount: null,
+  },
+];
+
+export const suburbs = [
+  "Mosman, NSW 2088", "Paddington, NSW 2021", "Bondi, NSW 2026", "Surry Hills, NSW 2010",
+  "Manly, NSW 2095", "Neutral Bay, NSW 2089", "Balmain, NSW 2041", "Newtown, NSW 2042",
+  "Parramatta, NSW 2150", "Chatswood, NSW 2067", "Bella Vista, NSW 2153", "Westmead, NSW 2145",
+  "Marrickville, NSW 2204", "Randwick, NSW 2031", "Coogee, NSW 2034",
+  "Melbourne, VIC 3000", "Brighton, VIC 3186", "South Yarra, VIC 3141", "Toorak, VIC 3142",
+  "Richmond, VIC 3121", "Fitzroy, VIC 3065", "St Kilda, VIC 3182", "Daylesford, VIC 3460",
+  "Paddington, QLD 4064", "Burleigh Heads, QLD 4220", "New Farm, QLD 4005",
+  "Ashgrove, QLD 4060", "Noosa Heads, QLD 4567", "Bulimba, QLD 4171",
+  "Adelaide, SA 5000", "Glenelg, SA 5045", "Norwood, SA 5067",
+  "Perth, WA 6000", "Cottesloe, WA 6011", "Fremantle, WA 6160",
+  "Hobart, TAS 7000", "Battery Point, TAS 7004",
+  "Darwin, NT 0800", "Canberra, ACT 2600",
+];
+
+export const faqData = {
+  sellers: [
+    { q: "Is it legal to sell without an agent in Australia?", a: "Yes, absolutely. In every Australian state and territory, property owners have the legal right to sell their property privately without engaging a real estate agent. BYD Home provides the tools and guidance to help you do it confidently." },
+    { q: "What documents do I need to sell my property?", a: "Requirements vary by state. Generally, you'll need a Contract of Sale (prepared by a solicitor or conveyancer), a Section 32/Vendor's Statement (VIC), or equivalent disclosure documents. We provide state-specific checklists to guide you." },
+    { q: "How much does it cost to list on BYD Home?", a: "We offer three listing packages: Basic ($299), Premium ($599), and Professional ($999). Each includes different features and listing durations. There are no hidden fees and no commission — ever." },
+    { q: "How do I price my property correctly?", a: "Research recent sales in your suburb using free tools like CoreLogic or Domain. Our platform also provides comparable sales data. We recommend getting a professional valuation for the most accurate pricing." },
+    { q: "Can I edit my listing after publishing?", a: "Yes! You can update your listing at any time from your seller dashboard — including photos, description, price, and inspection times." },
+    { q: "What if I get no enquiries?", a: "If you haven't received enquiries within 14 days, our team will review your listing and provide suggestions. Common improvements include better photos, competitive pricing, and a compelling description." },
+    { q: "Do you offer professional photography?", a: "Yes, professional photography is available as an add-on service or included in our Professional package. Quality photos significantly increase buyer interest." },
+    { q: "Can I pause or remove my listing?", a: "Yes, you can pause your listing at any time from your dashboard. Paused listings are hidden from search but preserved. You can also mark your property as sold or delete the listing entirely." },
+  ],
+  buyers: [
+    { q: "Is it safe to buy directly from sellers?", a: "Yes. All sellers on BYD Home are verified through our identity and property ownership verification process. We also recommend engaging a solicitor or conveyancer to handle the legal aspects of the purchase." },
+    { q: "Why do I need to pay to contact sellers?", a: "The contact fee ($49.95 per property) ensures that sellers only receive genuine, serious enquiries. It also gives you access to the seller's direct contact details, all property documents, and our messaging platform." },
+    { q: "What information do I get when I contact a seller?", a: "You receive the seller's phone number, email address, access to all uploaded property documents (contracts, reports), and the ability to message directly through our secure platform." },
+    { q: "How do I know the listing is legitimate?", a: "Every seller must verify their identity and prove property ownership before listing. Look for the 'Verified Seller' badge. We also monitor listings for accuracy." },
+    { q: "What if the seller doesn't respond?", a: "If a seller doesn't respond within 48 hours, we'll follow up on your behalf. If they remain unresponsive after 7 days, we'll offer you a full refund of your contact fee." },
+    { q: "How do I make an offer?", a: "Once you've contacted a seller, you can negotiate directly. We recommend putting offers in writing and engaging a solicitor to review contracts before signing." },
+  ],
+  general: [
+    { q: "What is BYD Home?", a: "BYD Home is Australia's direct property marketplace. We connect property buyers and sellers directly, eliminating the need for real estate agents and saving sellers thousands in commission fees." },
+    { q: "How is BYD Home different from other property sites?", a: "Unlike listing portals that require an agent, BYD Home allows property owners to list and sell directly. Buyers contact sellers without a middleman, creating transparent and efficient property transactions." },
+    { q: "Is my personal information secure?", a: "Yes. We use industry-standard encryption to protect your data. Seller contact details are only shared with buyers who have completed the contact process. We never sell your data to third parties." },
+    { q: "What payment methods do you accept?", a: "We accept all major credit and debit cards (Visa, Mastercard, American Express) as well as bank transfers for listing packages." },
+  ],
+};
