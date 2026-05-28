@@ -113,9 +113,12 @@ export default function PricingPage() {
                     <li className="flex items-center gap-2 text-neutral-600"><Check size={16} className="text-success shrink-0" /> {pkg.features.analytics} analytics</li>
                     <li className="flex items-center gap-2 text-neutral-600"><Check size={16} className="text-success shrink-0" /> {pkg.features.support} support</li>
                   </ul>
-                  <button className={`w-full py-3 rounded-xl font-semibold transition-colors ${pkg.popular ? 'bg-primary text-white hover:bg-primary-dark' : 'border-2 border-primary text-primary hover:bg-primary hover:text-white'}`}>
+                  <Link
+                    to="/dashboard/create"
+                    className={`block w-full py-3 rounded-xl font-semibold text-center transition-colors ${pkg.popular ? 'bg-primary text-white hover:bg-primary-dark' : 'border-2 border-primary text-primary hover:bg-primary hover:text-white'}`}
+                  >
                     {PAYMENTS_ENABLED ? `Select ${pkg.name}` : 'Get Started Free'}
-                  </button>
+                  </Link>
                 </div>
               </ScrollReveal>
             ))}

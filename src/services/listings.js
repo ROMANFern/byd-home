@@ -113,6 +113,24 @@ const DETAIL_SELECT = `
   profiles!seller_id ( id, full_name, is_verified, response_rate, avg_response_time )
 `;
 
+// Seller-dashboard select (includes enquiry count, no inspection_times)
+const SELLER_SELECT = `
+  id, title, street, suburb, state, postcode, price_cents, status,
+  property_type, bedrooms, bathrooms, parking, views, listed_at, created_at,
+  listing_images ( storage_path, display_order ),
+  contact_requests ( id )
+`;
+
+function generateSlug(suburb, bedrooms) {
+  const base = (suburb ?? 'property')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  const br = bedrooms > 0 ? `-${bedrooms}br` : '';
+  const suffix = Math.random().toString(36).slice(2, 7);
+  return `${base}${br}-${suffix}`;
+}
+
 // ── Public API ───────────────────────────────────────────────
 
 /**
@@ -162,6 +180,151 @@ export async function getListingById(id) {
   }
 
   return data ? normalise(data) : null;
+}
+
+/**
+ * Fetch all listings that belong to a seller (all statuses).
+ * Returns a lightweight shape suitable for the seller dashboard.
+ */
+export async function getSellerListings(sellerId) {
+  const { data, error } = await supabase
+    .from('listings')
+    .select(SELLER_SELECT)
+    .eq('seller_id', sellerId)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('[listings] getSellerListings:', error.message);
+    return [];
+  }
+
+  return (data ?? []).map((row) => {
+    const sorted = [...(row.listing_images ?? [])].sort(
+      (a, b) => a.display_order - b.display_order,
+    );
+    return {
+      id: row.id,
+      title: row.title,
+      address: {
+        street: row.street,
+        suburb: row.suburb,
+        state: row.state,
+        postcode: row.postcode,
+      },
+      price: Math.round((row.price_cents ?? 0) / 100),
+      propertyType: row.property_type,
+      bedrooms: row.bedrooms ?? 0,
+      bathrooms: Number(row.bathrooms ?? 0),
+      parking: row.parking ?? 0,
+      status: row.status,
+      views: row.views ?? 0,
+      enquiries: row.contact_requests?.length ?? 0,
+      listedDate: row.listed_at ? row.listed_at.split('T')[0] : null,
+      thumbnail: sorted.length ? imageUrl(sorted[0].storage_path) : FALLBACK_IMAGE,
+    };
+  });
+}
+
+/**
+ * Create a new listing.
+ * Flow: insert as draft → upload photos → insert features → activate.
+ * Returns { listingId, error }.
+ */
+export async function createListing(sellerId, formData) {
+  // 1. Insert the listing as draft
+  const { data: listing, error: listingError } = await supabase
+    .from('listings')
+    .insert({
+      seller_id:        sellerId,
+      title:            formData.title,
+      slug:             generateSlug(formData.suburb, formData.bedrooms),
+      property_type:    formData.propertyType,
+      status:           'draft',
+      price_cents:      Math.round(Number(formData.price) * 100),
+      street:           formData.street,
+      suburb:           formData.suburb,
+      state:            formData.state,
+      postcode:         formData.postcode,
+      country:          'Australia',
+      bedrooms:         Number(formData.bedrooms),
+      bathrooms:        Number(formData.bathrooms),
+      parking:          Number(formData.parking),
+      land_size_m2:     formData.landSize   ? Number(formData.landSize)   : null,
+      building_size_m2: formData.buildingSize ? Number(formData.buildingSize) : null,
+      year_built:       formData.yearBuilt  ? Number(formData.yearBuilt)  : null,
+      description:      formData.description,
+      package:          formData.package,
+    })
+    .select('id')
+    .single();
+
+  if (listingError) {
+    console.error('[listings] createListing insert:', listingError.message);
+    return { listingId: null, error: listingError };
+  }
+
+  const listingId = listing.id;
+
+  // 2. Upload photos to Supabase Storage
+  const uploadResults = await Promise.all(
+    (formData.photos ?? []).map(async (file, i) => {
+      const ext = file.name.split('.').pop().toLowerCase();
+      const path = `${listingId}/${i}_${Date.now()}.${ext}`;
+      const { error: uploadError } = await supabase.storage
+        .from('listing-images')
+        .upload(path, file, { cacheControl: '3600', upsert: false });
+
+      if (uploadError) {
+        console.error('[listings] photo upload:', uploadError.message);
+        return null;
+      }
+      return { path, order: i };
+    }),
+  );
+
+  const validPhotos = uploadResults.filter(Boolean);
+
+  if (validPhotos.length > 0) {
+    await supabase.from('listing_images').insert(
+      validPhotos.map(({ path, order }) => ({
+        listing_id:    listingId,
+        storage_path:  path,
+        display_order: order,
+        is_primary:    order === 0,
+      })),
+    );
+  }
+
+  // 3. Insert features
+  if ((formData.features ?? []).length > 0) {
+    await supabase.from('listing_features').insert(
+      formData.features.map((f) => ({ listing_id: listingId, feature: f })),
+    );
+  }
+
+  // 4. Activate the listing
+  const { error: activateError } = await supabase
+    .from('listings')
+    .update({ status: 'active', listed_at: new Date().toISOString() })
+    .eq('id', listingId);
+
+  if (activateError) {
+    console.error('[listings] createListing activate:', activateError.message);
+    return { listingId, error: activateError };
+  }
+
+  return { listingId, error: null };
+}
+
+/**
+ * Withdraw (soft-delete) a listing.
+ */
+export async function withdrawListing(listingId) {
+  const { error } = await supabase
+    .from('listings')
+    .update({ status: 'withdrawn' })
+    .eq('id', listingId);
+  return { error };
 }
 
 /**

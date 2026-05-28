@@ -79,7 +79,7 @@ export default function PropertyDetailPage() {
       return;
     }
 
-    const { error } = await createContactRequest(id, user.id);
+    const { error } = await createContactRequest(id, user.id, contactMessage);
 
     if (!error || error.code === '23505') {
       // '23505' = unique violation → buyer already has an active request → still show success

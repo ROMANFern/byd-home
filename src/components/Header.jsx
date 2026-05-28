@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Search, User, LogOut, Heart, ChevronDown } from 'lucide-react';
+import { Menu, X, Search, User, LogOut, Heart, ChevronDown, LayoutDashboard } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
 export default function Header() {
@@ -103,7 +103,7 @@ export default function Header() {
                 <Search size={20} />
               </Link>
               <Link
-                to="/sell"
+                to={user ? '/dashboard/create' : '/sell'}
                 className="px-5 py-2.5 bg-primary text-white rounded-lg text-sm font-semibold hover:bg-primary-dark transition-colors"
               >
                 List Your Property
@@ -145,6 +145,14 @@ export default function Header() {
                         )}
                       </div>
                       <div className="py-1">
+                        <Link
+                          to="/dashboard"
+                          onClick={() => setShowUserMenu(false)}
+                          className="flex items-center gap-3 px-4 py-2.5 text-sm text-secondary hover:bg-neutral-50 transition-colors"
+                        >
+                          <LayoutDashboard size={16} className="text-neutral-400" />
+                          My Dashboard
+                        </Link>
                         <Link
                           to="/properties"
                           onClick={() => setShowUserMenu(false)}
@@ -218,6 +226,12 @@ export default function Header() {
               ) : (
                 <div className="px-4 py-3 bg-neutral-50 rounded-lg">
                   <p className="text-sm font-semibold text-secondary">{displayName}</p>
+                  <Link
+                    to="/dashboard"
+                    className="mt-2 text-sm text-primary font-medium flex items-center gap-1.5"
+                  >
+                    <LayoutDashboard size={14} /> My Dashboard
+                  </Link>
                   <button
                     onClick={handleSignOut}
                     className="mt-2 text-sm text-red-600 font-medium flex items-center gap-1.5"

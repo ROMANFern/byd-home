@@ -52,7 +52,7 @@ export default function SellPage() {
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">Sell Your Property.<br /><span className="text-primary-light">Keep Your Commission.</span></h1>
           <p className="text-lg md:text-xl text-white/80 max-w-2xl mx-auto mb-8">Save thousands by listing directly with buyers. No agents, no commission, no hidden fees.</p>
-          <Link to="/sell" className="inline-flex items-center gap-2 px-8 py-4 bg-primary text-white rounded-xl font-bold text-lg hover:bg-primary-dark transition-colors shadow-lg shadow-primary/30">
+          <Link to="/dashboard/create" className="inline-flex items-center gap-2 px-8 py-4 bg-primary text-white rounded-xl font-bold text-lg hover:bg-primary-dark transition-colors shadow-lg shadow-primary/30">
             {PAYMENTS_ENABLED ? 'Get Started' : 'List for Free'} <ArrowRight size={20} />
           </Link>
           {!PAYMENTS_ENABLED && (
@@ -150,9 +150,12 @@ export default function SellPage() {
                     <li className="flex items-center gap-2 text-neutral-600"><Check size={16} className="text-success shrink-0" /> {pkg.features.analytics} analytics</li>
                     <li className="flex items-center gap-2 text-neutral-600"><Check size={16} className="text-success shrink-0" /> {pkg.features.support} support</li>
                   </ul>
-                  <button className={`w-full py-3 rounded-xl font-semibold transition-colors ${pkg.popular ? 'bg-primary text-white hover:bg-primary-dark' : 'border-2 border-primary text-primary hover:bg-primary hover:text-white'}`}>
+                  <Link
+                    to="/dashboard/create"
+                    className={`block w-full py-3 rounded-xl font-semibold text-center transition-colors ${pkg.popular ? 'bg-primary text-white hover:bg-primary-dark' : 'border-2 border-primary text-primary hover:bg-primary hover:text-white'}`}
+                  >
                     {PAYMENTS_ENABLED ? `Select ${pkg.name}` : 'Get Started Free'}
-                  </button>
+                  </Link>
                 </div>
               </ScrollReveal>
             ))}
@@ -220,7 +223,7 @@ export default function SellPage() {
         <div className="max-w-7xl mx-auto px-4">
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Ready to Save Thousands?</h2>
           <p className="text-white/70 mb-8 max-w-xl mx-auto">List your property today and join thousands of Australians who've sold directly.</p>
-          <Link to="/sell" className="inline-flex items-center gap-2 px-8 py-4 bg-primary text-white rounded-xl font-bold text-lg hover:bg-primary-dark transition-colors">
+          <Link to="/dashboard/create" className="inline-flex items-center gap-2 px-8 py-4 bg-primary text-white rounded-xl font-bold text-lg hover:bg-primary-dark transition-colors">
             {PAYMENTS_ENABLED ? 'Get Started Now' : 'List for Free Now'} <ArrowRight size={20} />
           </Link>
         </div>
