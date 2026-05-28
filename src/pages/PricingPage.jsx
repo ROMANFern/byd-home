@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
-import { Check, X as XIcon, ArrowRight, ChevronDown } from 'lucide-react';
+import { Check, X as XIcon, ArrowRight, ChevronDown, Gift } from 'lucide-react';
 import { useState } from 'react';
 import CommissionCalculator from '../components/CommissionCalculator';
 import { ScrollReveal } from '../components/ScrollReveal';
+import { PAYMENTS_ENABLED } from '../lib/flags';
 
 export default function PricingPage() {
   const [openFaq, setOpenFaq] = useState(null);
@@ -38,6 +39,23 @@ export default function PricingPage() {
         </div>
       </section>
 
+      {/* Launch banner */}
+      {!PAYMENTS_ENABLED && (
+        <section className="py-6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-4 bg-green-50 border border-green-200 rounded-2xl px-6 py-4">
+              <div className="w-10 h-10 rounded-full bg-green-100 text-green-600 flex items-center justify-center shrink-0">
+                <Gift size={20} />
+              </div>
+              <div>
+                <p className="font-bold text-green-800">Everything is free during our launch period</p>
+                <p className="text-sm text-green-700">Buyers contact sellers for free. Sellers list for free. Full access, no strings attached — while we build our community.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Buyer Pricing */}
       <section className="py-12 md:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -45,8 +63,18 @@ export default function PricingPage() {
             <div className="bg-blue-50 rounded-2xl p-8 text-center border border-blue-100">
               <h2 className="text-2xl font-bold text-secondary mb-2">For Buyers</h2>
               <p className="text-neutral-600 mb-4">Free to browse, search, and save properties</p>
-              <p className="text-3xl font-bold text-secondary mb-2">$49.95 <span className="text-base font-normal text-neutral-500">per property contact</span></p>
-              <p className="text-sm text-neutral-500">One-time fee includes: seller's phone, email, documents access, and messaging</p>
+              {PAYMENTS_ENABLED ? (
+                <>
+                  <p className="text-3xl font-bold text-secondary mb-2">$49.95 <span className="text-base font-normal text-neutral-500">per property contact</span></p>
+                  <p className="text-sm text-neutral-500">One-time fee includes: seller's phone, email, documents access, and messaging</p>
+                </>
+              ) : (
+                <>
+                  <p className="text-3xl font-bold text-green-600 mb-1">Free <span className="text-base font-normal text-neutral-500">per property contact</span></p>
+                  <p className="text-sm text-neutral-400 line-through mb-1">Usually $49.95 per contact</p>
+                  <p className="text-sm text-neutral-500">Includes: seller's phone, email, documents access, and messaging</p>
+                </>
+              )}
               <Link to="/properties" className="inline-flex items-center gap-2 mt-6 px-6 py-2.5 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors">
                 Start Browsing <ArrowRight size={16} />
               </Link>
@@ -58,7 +86,7 @@ export default function PricingPage() {
       {/* Seller Packages */}
       <section className="py-12 md:py-16 bg-accent">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ScrollReveal><div className="text-center mb-10"><h2 className="text-3xl font-bold text-secondary mb-2">For Sellers</h2><p className="text-neutral-500">One-time listing fee — no commission on sale</p></div></ScrollReveal>
+          <ScrollReveal><div className="text-center mb-10"><h2 className="text-3xl font-bold text-secondary mb-2">For Sellers</h2><p className="text-neutral-500">{PAYMENTS_ENABLED ? 'One-time listing fee — no commission on sale' : 'List your property for free during our launch period'}</p></div></ScrollReveal>
           <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
             {packages.map((pkg, i) => (
               <ScrollReveal key={i} delay={i * 150}>
@@ -66,7 +94,16 @@ export default function PricingPage() {
                   {pkg.popular && <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-primary text-white text-xs font-bold rounded-full">Most Popular</span>}
                   <h3 className="text-xl font-bold text-secondary mb-1">{pkg.name}</h3>
                   <p className="text-sm text-neutral-500 mb-4">{pkg.duration} listing</p>
-                  <div className="mb-6"><span className="text-4xl font-bold text-secondary">${pkg.price}</span></div>
+                  <div className="mb-6">
+                    {PAYMENTS_ENABLED ? (
+                      <span className="text-4xl font-bold text-secondary">${pkg.price}</span>
+                    ) : (
+                      <div>
+                        <span className="text-4xl font-bold text-green-600">Free</span>
+                        <p className="text-sm text-neutral-400 line-through mt-0.5">Usually ${pkg.price}</p>
+                      </div>
+                    )}
+                  </div>
                   <ul className="space-y-3 mb-6 text-sm">
                     <li className="flex items-center gap-2 text-neutral-600"><Check size={16} className="text-success shrink-0" /> {pkg.features.photos}</li>
                     <li className={`flex items-center gap-2 ${pkg.features.featured ? 'text-neutral-600' : 'text-neutral-400'}`}>{pkg.features.featured ? <Check size={16} className="text-success shrink-0" /> : <XIcon size={16} className="text-neutral-300 shrink-0" />} Featured placement</li>
@@ -76,7 +113,9 @@ export default function PricingPage() {
                     <li className="flex items-center gap-2 text-neutral-600"><Check size={16} className="text-success shrink-0" /> {pkg.features.analytics} analytics</li>
                     <li className="flex items-center gap-2 text-neutral-600"><Check size={16} className="text-success shrink-0" /> {pkg.features.support} support</li>
                   </ul>
-                  <button className={`w-full py-3 rounded-xl font-semibold transition-colors ${pkg.popular ? 'bg-primary text-white hover:bg-primary-dark' : 'border-2 border-primary text-primary hover:bg-primary hover:text-white'}`}>Select {pkg.name}</button>
+                  <button className={`w-full py-3 rounded-xl font-semibold transition-colors ${pkg.popular ? 'bg-primary text-white hover:bg-primary-dark' : 'border-2 border-primary text-primary hover:bg-primary hover:text-white'}`}>
+                    {PAYMENTS_ENABLED ? `Select ${pkg.name}` : 'Get Started Free'}
+                  </button>
                 </div>
               </ScrollReveal>
             ))}

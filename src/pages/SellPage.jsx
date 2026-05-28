@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Check, X as XIcon, ArrowRight, Shield, Users, MessageCircle, DollarSign, Camera, BarChart3, Clock, ChevronDown } from 'lucide-react';
+import { Check, X as XIcon, ArrowRight, Shield, Users, MessageCircle, DollarSign, Camera, BarChart3, Clock, ChevronDown, Gift } from 'lucide-react';
+import { PAYMENTS_ENABLED } from '../lib/flags';
 import { useState } from 'react';
 import CommissionCalculator from '../components/CommissionCalculator';
 import TestimonialCarousel from '../components/TestimonialCarousel';
@@ -52,8 +53,11 @@ export default function SellPage() {
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">Sell Your Property.<br /><span className="text-primary-light">Keep Your Commission.</span></h1>
           <p className="text-lg md:text-xl text-white/80 max-w-2xl mx-auto mb-8">Save thousands by listing directly with buyers. No agents, no commission, no hidden fees.</p>
           <Link to="/sell" className="inline-flex items-center gap-2 px-8 py-4 bg-primary text-white rounded-xl font-bold text-lg hover:bg-primary-dark transition-colors shadow-lg shadow-primary/30">
-            Get Started <ArrowRight size={20} />
+            {PAYMENTS_ENABLED ? 'Get Started' : 'List for Free'} <ArrowRight size={20} />
           </Link>
+          {!PAYMENTS_ENABLED && (
+            <p className="text-white/60 text-sm mt-3">No credit card required · Free during launch</p>
+          )}
         </div>
       </section>
 
@@ -95,10 +99,28 @@ export default function SellPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
             <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold text-secondary mb-3">Choose Your Package</h2>
-              <p className="text-neutral-500">Transparent pricing — no hidden fees, no commission</p>
+              <h2 className="text-3xl md:text-4xl font-bold text-secondary mb-3">
+                {PAYMENTS_ENABLED ? 'Choose Your Package' : 'List Your Property for Free'}
+              </h2>
+              <p className="text-neutral-500">
+                {PAYMENTS_ENABLED
+                  ? 'Transparent pricing — no hidden fees, no commission'
+                  : 'All packages are free during our launch period — pick the one that suits your needs'}
+              </p>
             </div>
           </ScrollReveal>
+          {!PAYMENTS_ENABLED && (
+            <ScrollReveal>
+              <div className="flex items-center gap-4 bg-green-50 border border-green-200 rounded-2xl px-6 py-4 max-w-5xl mx-auto mb-8">
+                <div className="w-10 h-10 rounded-full bg-green-100 text-green-600 flex items-center justify-center shrink-0">
+                  <Gift size={20} />
+                </div>
+                <p className="text-sm text-green-800">
+                  <span className="font-bold">Free launch offer:</span> All listing packages are free while we grow our community. Pricing will be introduced with 30 days notice to existing sellers.
+                </p>
+              </div>
+            </ScrollReveal>
+          )}
           <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
             {packages.map((pkg, i) => (
               <ScrollReveal key={i} delay={i * 150}>
@@ -106,7 +128,19 @@ export default function SellPage() {
                   {pkg.popular && <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-primary text-white text-xs font-bold rounded-full">Most Popular</span>}
                   <h3 className="text-xl font-bold text-secondary mb-1">{pkg.name}</h3>
                   <p className="text-sm text-neutral-500 mb-4">{pkg.duration} listing</p>
-                  <div className="mb-6"><span className="text-4xl font-bold text-secondary">${pkg.price}</span><span className="text-neutral-500 text-sm ml-1">one-time</span></div>
+                  <div className="mb-6">
+                    {PAYMENTS_ENABLED ? (
+                      <>
+                        <span className="text-4xl font-bold text-secondary">${pkg.price}</span>
+                        <span className="text-neutral-500 text-sm ml-1">one-time</span>
+                      </>
+                    ) : (
+                      <div>
+                        <span className="text-4xl font-bold text-green-600">Free</span>
+                        <p className="text-sm text-neutral-400 line-through mt-0.5">Usually ${pkg.price}</p>
+                      </div>
+                    )}
+                  </div>
                   <ul className="space-y-3 mb-6 text-sm">
                     <li className="flex items-center gap-2 text-neutral-600"><Check size={16} className="text-success shrink-0" /> {pkg.features.photos}</li>
                     <li className={`flex items-center gap-2 ${pkg.features.featured ? 'text-neutral-600' : 'text-neutral-400'}`}>{pkg.features.featured ? <Check size={16} className="text-success shrink-0" /> : <XIcon size={16} className="text-neutral-300 shrink-0" />} Featured placement</li>
@@ -117,7 +151,7 @@ export default function SellPage() {
                     <li className="flex items-center gap-2 text-neutral-600"><Check size={16} className="text-success shrink-0" /> {pkg.features.support} support</li>
                   </ul>
                   <button className={`w-full py-3 rounded-xl font-semibold transition-colors ${pkg.popular ? 'bg-primary text-white hover:bg-primary-dark' : 'border-2 border-primary text-primary hover:bg-primary hover:text-white'}`}>
-                    Select {pkg.name}
+                    {PAYMENTS_ENABLED ? `Select ${pkg.name}` : 'Get Started Free'}
                   </button>
                 </div>
               </ScrollReveal>
@@ -187,7 +221,7 @@ export default function SellPage() {
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Ready to Save Thousands?</h2>
           <p className="text-white/70 mb-8 max-w-xl mx-auto">List your property today and join thousands of Australians who've sold directly.</p>
           <Link to="/sell" className="inline-flex items-center gap-2 px-8 py-4 bg-primary text-white rounded-xl font-bold text-lg hover:bg-primary-dark transition-colors">
-            Get Started Now <ArrowRight size={20} />
+            {PAYMENTS_ENABLED ? 'Get Started Now' : 'List for Free Now'} <ArrowRight size={20} />
           </Link>
         </div>
       </section>

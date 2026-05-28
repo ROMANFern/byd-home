@@ -1,20 +1,32 @@
 import { useParams, Link } from 'react-router-dom';
-import { Heart, Share2, Bed, Bath, Car, Maximize, Calendar, Clock, CheckCircle, MapPin, ChevronRight, FileText } from 'lucide-react';
+import { Heart, Share2, Bed, Bath, Car, Maximize, Calendar, Clock, CheckCircle, MapPin, ChevronRight, FileText, Loader2, X } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import ImageGallery from '../components/ImageGallery';
 import PropertyCard from '../components/PropertyCard';
 import { ScrollReveal } from '../components/ScrollReveal';
 import { formatPriceFull } from '../data/properties';
 import { getListingById, getRelatedListings } from '../services/listings';
+import { createContactRequest } from '../services/contacts';
+import { useAuth } from '../contexts/AuthContext';
+import { PAYMENTS_ENABLED } from '../lib/flags';
 
 export default function PropertyDetailPage() {
   const { id } = useParams();
 
+  const { user, openAuthModal, savedIds, toggleSave } = useAuth();
+
   const [property, setProperty] = useState(null);
   const [relatedProperties, setRelatedProperties] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isSaved, setIsSaved] = useState(false);
   const [showContactModal, setShowContactModal] = useState(false);
+
+  // Contact form state
+  const [contactName, setContactName] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
+  const [contactMessage, setContactMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [contactError, setContactError] = useState('');
+  const [contactSuccess, setContactSuccess] = useState(false);
 
   // Fetch listing + related whenever the ID changes
   useEffect(() => {
@@ -39,10 +51,45 @@ export default function PropertyDetailPage() {
   // Close contact modal on Escape key
   useEffect(() => {
     if (!showContactModal) return;
-    const handleKey = (e) => { if (e.key === 'Escape') setShowContactModal(false); };
+    const handleKey = (e) => { if (e.key === 'Escape' && !isSubmitting) setShowContactModal(false); };
     document.addEventListener('keydown', handleKey);
     return () => document.removeEventListener('keydown', handleKey);
-  }, [showContactModal]);
+  }, [showContactModal, isSubmitting]);
+
+  // Pre-fill + reset form whenever the modal opens
+  useEffect(() => {
+    if (!showContactModal) return;
+    setContactName(user?.user_metadata?.full_name ?? '');
+    setContactEmail(user?.email ?? '');
+    setContactMessage('');
+    setIsSubmitting(false);
+    setContactError('');
+    setContactSuccess(false);
+  }, [showContactModal]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function handleContactSubmit(e) {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setContactError('');
+
+    // Static (prop_xxx) listings don't exist in the DB — treat as instant success
+    if (id?.startsWith('prop_')) {
+      setIsSubmitting(false);
+      setContactSuccess(true);
+      return;
+    }
+
+    const { error } = await createContactRequest(id, user.id);
+
+    if (!error || error.code === '23505') {
+      // '23505' = unique violation → buyer already has an active request → still show success
+      setContactSuccess(true);
+    } else {
+      setContactError('Something went wrong. Please try again.');
+    }
+
+    setIsSubmitting(false);
+  }
 
   // ── Loading state ─────────────────────────────────────────
   if (isLoading) {
@@ -127,11 +174,11 @@ export default function PropertyDetailPage() {
                 </div>
                 <div className="flex gap-2">
                   <button
-                    onClick={() => setIsSaved(!isSaved)}
-                    className={`p-3 rounded-xl border transition-all ${isSaved ? 'bg-primary border-primary text-white' : 'border-neutral-200 text-neutral-500 hover:border-primary hover:text-primary'}`}
-                    aria-label={isSaved ? 'Unsave' : 'Save'}
+                    onClick={() => toggleSave(id)}
+                    className={`p-3 rounded-xl border transition-all ${savedIds.has(id) ? 'bg-primary border-primary text-white' : 'border-neutral-200 text-neutral-500 hover:border-primary hover:text-primary'}`}
+                    aria-label={savedIds.has(id) ? 'Unsave' : 'Save'}
                   >
-                    <Heart size={20} fill={isSaved ? 'currentColor' : 'none'} />
+                    <Heart size={20} fill={savedIds.has(id) ? 'currentColor' : 'none'} />
                   </button>
                   <button
                     className="p-3 rounded-xl border border-neutral-200 text-neutral-500 hover:border-primary hover:text-primary transition-all"
@@ -253,12 +300,18 @@ export default function PropertyDetailPage() {
           <div className="space-y-6">
             <div className="bg-white rounded-xl p-6 shadow-sm border border-neutral-100 sticky top-28">
               <button
-                onClick={() => setShowContactModal(true)}
+                onClick={() => user ? setShowContactModal(true) : openAuthModal('signin')}
                 className="w-full px-6 py-3.5 bg-primary text-white rounded-xl font-bold text-lg hover:bg-primary-dark transition-colors mb-4"
               >
                 Contact Seller
               </button>
-              <p className="text-xs text-neutral-500 text-center mb-6">Pay $49.95 to access seller details</p>
+              <p className="text-xs text-neutral-500 text-center mb-6">
+                {!user
+                  ? 'Sign in to contact the seller'
+                  : PAYMENTS_ENABLED
+                    ? 'Pay $49.95 to access seller details'
+                    : 'Free during our launch period'}
+              </p>
 
               {/* Seller Info */}
               <div className="border-t border-neutral-100 pt-5">
@@ -340,7 +393,7 @@ export default function PropertyDetailPage() {
             <p className="text-xs text-neutral-500">{address.suburb}, {address.state}</p>
           </div>
           <button
-            onClick={() => setShowContactModal(true)}
+            onClick={() => user ? setShowContactModal(true) : openAuthModal('signin')}
             className="px-6 py-3 bg-primary text-white rounded-xl font-bold hover:bg-primary-dark transition-colors"
           >
             Contact Seller
@@ -352,49 +405,116 @@ export default function PropertyDetailPage() {
       {showContactModal && (
         <div
           className="fixed inset-0 z-[90] bg-black/50 flex items-center justify-center p-4"
-          onClick={() => setShowContactModal(false)}
+          onClick={() => { if (!isSubmitting) setShowContactModal(false); }}
         >
           <div
             className="bg-white rounded-2xl max-w-md w-full p-6 animate-scale-in"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-xl font-bold text-secondary mb-2">Contact {seller.name}</h3>
-            <p className="text-sm text-neutral-500 mb-5">{address.street}, {address.suburb}</p>
-            <div className="bg-accent rounded-xl p-4 mb-5">
-              <p className="text-sm font-semibold text-secondary mb-2">What you'll get:</p>
-              <ul className="space-y-1.5 text-sm text-neutral-600">
-                <li className="flex items-center gap-2"><CheckCircle size={14} className="text-success" /> Direct phone number</li>
-                <li className="flex items-center gap-2"><CheckCircle size={14} className="text-success" /> Email address</li>
-                <li className="flex items-center gap-2"><CheckCircle size={14} className="text-success" /> All property documents</li>
-                <li className="flex items-center gap-2"><CheckCircle size={14} className="text-success" /> Messaging access</li>
-              </ul>
-            </div>
-            <div className="space-y-3 mb-5">
-              <input
-                type="text"
-                placeholder="Your name"
-                className="w-full px-4 py-2.5 border border-neutral-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
-              />
-              <input
-                type="email"
-                placeholder="Your email"
-                className="w-full px-4 py-2.5 border border-neutral-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
-              />
-              <textarea
-                placeholder="Message to seller (optional)"
-                rows={3}
-                className="w-full px-4 py-2.5 border border-neutral-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary resize-none"
-              />
-            </div>
-            <button className="w-full px-6 py-3 bg-primary text-white rounded-xl font-bold hover:bg-primary-dark transition-colors">
-              Pay $49.95 to Contact Seller
-            </button>
-            <button
-              onClick={() => setShowContactModal(false)}
-              className="w-full mt-3 text-sm text-neutral-500 hover:text-secondary transition-colors"
-            >
-              Cancel
-            </button>
+            {contactSuccess ? (
+              /* ── Success state ── */
+              <div className="text-center py-4">
+                <div className="w-16 h-16 rounded-full bg-success/10 flex items-center justify-center mx-auto mb-4">
+                  <CheckCircle size={32} className="text-success" />
+                </div>
+                <h3 className="text-xl font-bold text-secondary mb-2">Message Sent!</h3>
+                <p className="text-neutral-500 text-sm mb-1">
+                  {seller.name} will be in touch with you soon.
+                </p>
+                <p className="text-neutral-400 text-xs mb-6">
+                  A confirmation has been sent to {contactEmail}.
+                </p>
+                <button
+                  onClick={() => setShowContactModal(false)}
+                  className="w-full px-6 py-3 bg-primary text-white rounded-xl font-bold hover:bg-primary-dark transition-colors"
+                >
+                  Done
+                </button>
+              </div>
+            ) : (
+              /* ── Form state ── */
+              <>
+                <div className="flex items-start justify-between mb-2">
+                  <h3 className="text-xl font-bold text-secondary">Contact {seller.name}</h3>
+                  <button
+                    onClick={() => setShowContactModal(false)}
+                    disabled={isSubmitting}
+                    className="p-1 text-neutral-400 hover:text-secondary transition-colors disabled:opacity-40"
+                    aria-label="Close"
+                  >
+                    <X size={20} />
+                  </button>
+                </div>
+                <p className="text-sm text-neutral-500 mb-5">{address.street}, {address.suburb}</p>
+
+                <div className="bg-accent rounded-xl p-4 mb-5">
+                  <p className="text-sm font-semibold text-secondary mb-2">What you'll get:</p>
+                  <ul className="space-y-1.5 text-sm text-neutral-600">
+                    <li className="flex items-center gap-2"><CheckCircle size={14} className="text-success" /> Direct phone number</li>
+                    <li className="flex items-center gap-2"><CheckCircle size={14} className="text-success" /> Email address</li>
+                    <li className="flex items-center gap-2"><CheckCircle size={14} className="text-success" /> All property documents</li>
+                    <li className="flex items-center gap-2"><CheckCircle size={14} className="text-success" /> Messaging access</li>
+                  </ul>
+                  {!PAYMENTS_ENABLED && (
+                    <p className="mt-3 text-xs text-success font-semibold">
+                      🎉 Free during our launch period
+                    </p>
+                  )}
+                </div>
+
+                <form onSubmit={handleContactSubmit} noValidate>
+                  <div className="space-y-3 mb-5">
+                    <input
+                      type="text"
+                      placeholder="Your name"
+                      required
+                      value={contactName}
+                      onChange={(e) => setContactName(e.target.value)}
+                      disabled={isSubmitting}
+                      className="w-full px-4 py-2.5 border border-neutral-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary disabled:opacity-60"
+                    />
+                    <input
+                      type="email"
+                      placeholder="Your email"
+                      required
+                      value={contactEmail}
+                      onChange={(e) => setContactEmail(e.target.value)}
+                      disabled={isSubmitting}
+                      className="w-full px-4 py-2.5 border border-neutral-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary disabled:opacity-60"
+                    />
+                    <textarea
+                      placeholder="Message to seller (optional)"
+                      rows={3}
+                      value={contactMessage}
+                      onChange={(e) => setContactMessage(e.target.value)}
+                      disabled={isSubmitting}
+                      className="w-full px-4 py-2.5 border border-neutral-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary resize-none disabled:opacity-60"
+                    />
+                  </div>
+
+                  {contactError && (
+                    <p className="text-sm text-red-600 mb-4 text-center">{contactError}</p>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={isSubmitting || !contactName.trim() || !contactEmail.trim()}
+                    className="w-full px-6 py-3 bg-primary text-white rounded-xl font-bold hover:bg-primary-dark transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  >
+                    {isSubmitting && <Loader2 size={18} className="animate-spin" />}
+                    {PAYMENTS_ENABLED ? 'Pay $49.95 to Contact Seller' : 'Send Message to Seller'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowContactModal(false)}
+                    disabled={isSubmitting}
+                    className="w-full mt-3 text-sm text-neutral-500 hover:text-secondary transition-colors disabled:opacity-40"
+                  >
+                    Cancel
+                  </button>
+                </form>
+              </>
+            )}
           </div>
         </div>
       )}
