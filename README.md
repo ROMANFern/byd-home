@@ -1,16 +1,55 @@
-# React + Vite
+# BYD Home
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Australia's direct property marketplace. Sellers list their property for a one-time fee with no agent commission. Buyers browse listings and contact sellers directly for a flat $49.95 contact fee.
 
-Currently, two official plugins are available:
+## Tech Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **React 19** + **Vite** — frontend framework and build tool
+- **Tailwind CSS v4** — utility-first styling via the Vite plugin
+- **React Router v6** — client-side routing
+- **Lucide React** — icon library
 
-## React Compiler
+## Getting Started
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm install
+npm run dev
+```
 
-## Expanding the ESLint configuration
+The app runs at `http://localhost:5173` by default.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Project Structure
+
+```
+src/
+  components/    # Reusable UI components (Header, Footer, SearchBar, PropertyCard, …)
+  pages/         # One file per route
+  data/          # Static data — properties.js (listings) and content.js (copy, FAQs)
+```
+
+## Pages
+
+| Route | Page |
+|---|---|
+| `/` | Home — hero, commission calculator, featured listings, testimonials |
+| `/properties` | Listings search with filters and sort |
+| `/property/:id` | Property detail with image gallery and contact modal |
+| `/sell` | Seller landing page |
+| `/how-it-works` | Step-by-step guide for buyers and sellers |
+| `/pricing` | Listing packages and add-on services |
+| `/about` | Company background |
+| `/contact` | Contact form |
+| `/faq` | Searchable FAQ (sellers / buyers / general) |
+| `/resources` | Guides and articles |
+| `/terms` | Terms of Service |
+| `/privacy` | Privacy Policy |
+| `/trust` | Trust & Safety |
+
+## Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start dev server with HMR |
+| `npm run build` | Production build to `dist/` |
+| `npm run preview` | Preview production build locally |
+| `npm run lint` | Run ESLint |

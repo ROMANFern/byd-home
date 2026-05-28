@@ -13,6 +13,9 @@ import ContactPage from './pages/ContactPage';
 import FAQPage from './pages/FAQPage';
 import ResourcesPage from './pages/ResourcesPage';
 import NotFoundPage from './pages/NotFoundPage';
+import TermsPage from './pages/TermsPage';
+import PrivacyPage from './pages/PrivacyPage';
+import TrustPage from './pages/TrustPage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -36,6 +39,9 @@ export default function App() {
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/faq" element={<FAQPage />} />
         <Route path="/resources" element={<ResourcesPage />} />
+        <Route path="/terms" element={<TermsPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/trust" element={<TrustPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
       <Footer />

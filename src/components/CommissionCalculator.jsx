@@ -1,7 +1,14 @@
 import { useState, useRef, useEffect } from 'react';
 
+const TIERS = [
+  { name: 'Basic', fee: 299 },
+  { name: 'Premium', fee: 599 },
+  { name: 'Professional', fee: 999 },
+];
+
 export default function CommissionCalculator({ variant = 'default' }) {
   const [propertyPrice, setPropertyPrice] = useState(1000000);
+  const [tierIndex, setTierIndex] = useState(1);
   const [isVisible, setIsVisible] = useState(false);
   const ref = useRef(null);
 
@@ -16,8 +23,8 @@ export default function CommissionCalculator({ variant = 'default' }) {
 
   const agentRate = 0.025;
   const agentFee = propertyPrice * agentRate;
-  const bydFee = 599;
-  const savings = agentFee - bydFee;
+  const bydFee = TIERS[tierIndex].fee;
+  const savings = Math.max(0, agentFee - bydFee);
 
   const formatCurrency = (val) => `$${Math.round(val).toLocaleString()}`;
   const handlePriceChange = (e) => setPropertyPrice(Number(e.target.value));
@@ -61,6 +68,24 @@ export default function CommissionCalculator({ variant = 'default' }) {
           aria-label="Property price slider"
         />
 
+        <div className="mb-6">
+          <p className="text-sm font-semibold text-secondary mb-2">Listing Package</p>
+          <div className="inline-flex bg-neutral-100 rounded-xl p-1 gap-1">
+            {TIERS.map((tier, i) => (
+              <button
+                key={tier.name}
+                type="button"
+                onClick={() => setTierIndex(i)}
+                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
+                  tierIndex === i ? 'bg-white text-primary shadow-sm' : 'text-neutral-500 hover:text-secondary'
+                }`}
+              >
+                {tier.name} <span className="text-xs font-normal">(${tier.fee})</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div className={`grid gap-4 ${isCompact ? 'grid-cols-1' : 'md:grid-cols-3'} ${isVisible ? 'animate-fade-in-up' : 'opacity-0'}`}>
           <div className="bg-red-50 rounded-xl p-4 text-center border border-red-100">
             <p className="text-xs font-semibold text-red-400 uppercase tracking-wider mb-1">Traditional Agent Fee</p>
@@ -70,7 +95,7 @@ export default function CommissionCalculator({ variant = 'default' }) {
           <div className="bg-green-50 rounded-xl p-4 text-center border border-green-100">
             <p className="text-xs font-semibold text-green-600 uppercase tracking-wider mb-1">BYD Home Fee</p>
             <p className="text-2xl font-bold text-green-600">{formatCurrency(bydFee)}</p>
-            <p className="text-xs text-green-500 mt-1">One-time listing fee</p>
+            <p className="text-xs text-green-500 mt-1">{TIERS[tierIndex].name} package</p>
           </div>
           <div className="bg-primary/5 rounded-xl p-4 text-center border border-primary/10">
             <p className="text-xs font-semibold text-primary uppercase tracking-wider mb-1">You Save</p>
