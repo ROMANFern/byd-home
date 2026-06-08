@@ -87,11 +87,11 @@ export default function ContactPage() {
                   <h3 className="text-lg font-bold text-secondary">Contact Information</h3>
                   <div className="flex items-start gap-3">
                     <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0"><Mail size={18} /></div>
-                    <div><p className="text-sm font-medium text-secondary">Email</p><p className="text-sm text-neutral-500">support@bydhome.com.au</p></div>
+                    <div><p className="text-sm font-medium text-secondary">Email</p><p className="text-sm text-neutral-500">contact@bydhome.com.au</p></div>
                   </div>
                   <div className="flex items-start gap-3">
                     <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0"><Phone size={18} /></div>
-                    <div><p className="text-sm font-medium text-secondary">Phone</p><p className="text-sm text-neutral-500">1300 BYD HOME (1300 293 466)</p></div>
+                    <div><p className="text-sm font-medium text-secondary">Phone</p><p className="text-sm text-neutral-500">1300 832 292</p></div>
                   </div>
                   <div className="flex items-start gap-3">
                     <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0"><Clock size={18} /></div>

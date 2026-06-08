@@ -60,8 +60,8 @@ export default function PrivacyPage() {
             <div className="bg-accent rounded-xl p-6 border border-neutral-200 text-center">
               <p className="text-neutral-500 text-sm">
                 Privacy questions?{' '}
-                <a href="mailto:privacy@bydhome.com.au" className="text-primary font-semibold hover:underline">
-                  privacy@bydhome.com.au
+                <a href="mailto:contact@bydhome.com.au" className="text-primary font-semibold hover:underline">
+                  contact@bydhome.com.au
                 </a>
               </p>
             </div>
