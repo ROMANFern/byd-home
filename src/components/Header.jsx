@@ -49,6 +49,7 @@ export default function Header() {
     { to: '/how-it-works', label: 'How It Works' },
     { to: '/pricing', label: 'Pricing' },
     { to: '/resources', label: 'Resources' },
+    { to: '/contact', label: 'Contact' },
   ];
 
   const headerBg = isScrolled || !isHome || isMobileMenuOpen
