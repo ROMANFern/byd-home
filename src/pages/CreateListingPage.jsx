@@ -80,6 +80,13 @@ const INITIAL_FORM = {
   package:      'premium',
 };
 
+const PUBLISH_ERROR_MESSAGES = {
+  listing: 'Could not create the listing record. Please check your account and try again.',
+  photos: 'The listing photos could not be uploaded. Please check the files and try again.',
+  features: 'The property features could not be saved. Please try again.',
+  publish: 'The listing was saved but could not be published. Please try again.',
+};
+
 // ── Sub-components ────────────────────────────────────────────
 
 function StepIndicator({ currentStep }) {
@@ -240,7 +247,10 @@ export default function CreateListingPage() {
     setIsSubmitting(false);
 
     if (error) {
-      setSubmitError('Something went wrong publishing your listing. Please try again.');
+      setSubmitError(
+        PUBLISH_ERROR_MESSAGES[error.stage]
+          ?? 'Something went wrong publishing your listing. Please try again.',
+      );
       console.error('[CreateListingPage] submit error:', error);
       return;
     }

@@ -121,14 +121,15 @@ const SELLER_SELECT = `
   contact_requests ( id )
 `;
 
-function generateSlug(suburb, bedrooms) {
-  const base = (suburb ?? 'property')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
-  const br = bedrooms > 0 ? `-${bedrooms}br` : '';
-  const suffix = Math.random().toString(36).slice(2, 7);
-  return `${base}${br}-${suffix}`;
+function publishError(stage, error) {
+  return { ...error, stage, message: error.message };
+}
+
+async function cleanupDraft(listingId, storagePaths = []) {
+  if (storagePaths.length > 0) {
+    await supabase.storage.from('listing-images').remove(storagePaths);
+  }
+  await supabase.from('listings').delete().eq('id', listingId);
 }
 
 // ── Public API ───────────────────────────────────────────────
@@ -237,7 +238,6 @@ export async function createListing(sellerId, formData) {
     .insert({
       seller_id:        sellerId,
       title:            formData.title,
-      slug:             generateSlug(formData.suburb, formData.bedrooms),
       property_type:    formData.propertyType,
       status:           'draft',
       price_cents:      Math.round(Number(formData.price) * 100),
@@ -245,7 +245,6 @@ export async function createListing(sellerId, formData) {
       suburb:           formData.suburb,
       state:            formData.state,
       postcode:         formData.postcode,
-      country:          'Australia',
       bedrooms:         Number(formData.bedrooms),
       bathrooms:        Number(formData.bathrooms),
       parking:          Number(formData.parking),
@@ -260,7 +259,7 @@ export async function createListing(sellerId, formData) {
 
   if (listingError) {
     console.error('[listings] createListing insert:', listingError.message);
-    return { listingId: null, error: listingError };
+    return { listingId: null, error: publishError('listing', listingError) };
   }
 
   const listingId = listing.id;
@@ -276,30 +275,47 @@ export async function createListing(sellerId, formData) {
 
       if (uploadError) {
         console.error('[listings] photo upload:', uploadError.message);
-        return null;
+        return { path, error: uploadError };
       }
-      return { path, order: i };
+      return { path, order: i, error: null };
     }),
   );
 
-  const validPhotos = uploadResults.filter(Boolean);
+  const uploadedPaths = uploadResults.filter(({ error }) => !error).map(({ path }) => path);
+  const failedUpload = uploadResults.find(({ error }) => error);
 
-  if (validPhotos.length > 0) {
-    await supabase.from('listing_images').insert(
-      validPhotos.map(({ path, order }) => ({
+  if (failedUpload) {
+    await cleanupDraft(listingId, uploadedPaths);
+    return { listingId: null, error: publishError('photos', failedUpload.error) };
+  }
+
+  if (uploadResults.length > 0) {
+    const { error: imagesError } = await supabase.from('listing_images').insert(
+      uploadResults.map(({ path, order }) => ({
         listing_id:    listingId,
         storage_path:  path,
         display_order: order,
-        is_primary:    order === 0,
       })),
     );
+
+    if (imagesError) {
+      console.error('[listings] image records insert:', imagesError.message);
+      await cleanupDraft(listingId, uploadedPaths);
+      return { listingId: null, error: publishError('photos', imagesError) };
+    }
   }
 
   // 3. Insert features
   if ((formData.features ?? []).length > 0) {
-    await supabase.from('listing_features').insert(
+    const { error: featuresError } = await supabase.from('listing_features').insert(
       formData.features.map((f) => ({ listing_id: listingId, feature: f })),
     );
+
+    if (featuresError) {
+      console.error('[listings] features insert:', featuresError.message);
+      await cleanupDraft(listingId, uploadedPaths);
+      return { listingId: null, error: publishError('features', featuresError) };
+    }
   }
 
   // 4. Activate the listing
@@ -310,7 +326,8 @@ export async function createListing(sellerId, formData) {
 
   if (activateError) {
     console.error('[listings] createListing activate:', activateError.message);
-    return { listingId, error: activateError };
+    await cleanupDraft(listingId, uploadedPaths);
+    return { listingId: null, error: publishError('publish', activateError) };
   }
 
   return { listingId, error: null };
